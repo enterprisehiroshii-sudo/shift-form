@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>12月度シフト申請書</title>
+<title>1月度シフト申請書</title>
 <!-- LINEなどのリンク表示はJavaScriptが動く前のここを読むため、対象月を書いておく -->
-<meta name="description" content="12月度のシフト申請書です。店舗を選び、勤務できる日と時間を入れて送信してください。提出期限は11月15日です。">
-<meta property="og:title" content="12月度シフト申請書">
-<meta property="og:description" content="店舗を選び、勤務できる日と時間を入れて送信してください。申請期間 2026.12.07〜2027.01.10／提出期限 11月15日">
+<meta name="description" content="1月度のシフト申請書です。店舗を選び、勤務できる日と時間を入れて送信してください。提出期限は12月15日です。">
+<meta property="og:title" content="1月度シフト申請書">
+<meta property="og:description" content="店舗を選び、勤務できる日と時間を入れて送信してください。申請期間 2027.01.11〜2027.01.31／提出期限 12月15日">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -455,13 +455,13 @@ tr:last-child td{border-bottom:0}
 <div class="wrap">
   <div class="mast">
     <div class="mast-bar">
-      <h1 id="mTitle">12月度シフト申請書</h1>
+      <h1 id="mTitle">1月度シフト申請書</h1>
       <span class="co" id="mYm">2026 / 12</span>
     </div>
     <div class="meta">
       <span id="mStore">店舗を選んでください</span>
-      <span id="mRange">申請期間 2026.12.07 — 2027.01.10</span>
-      <span id="mDue">提出期限 <b>10月15日</b></span>
+      <span id="mRange">申請期間 2027.01.11 — 2027.01.31</span>
+      <span id="mDue">提出期限 <b>12月15日</b></span>
     </div>
     <!-- 店長専用。URLの末尾に #kanri が付いているときだけ表示する -->
     <div class="modes" role="group" aria-label="表示モード" id="modes" hidden>
@@ -588,6 +588,13 @@ tr:last-child td{border-bottom:0}
 
   <!-- ============ AGGREGATE ============ -->
   <div id="viewAgg" class="hidden">
+    <section id="prevSec" hidden>
+      <div class="sec-bar">前の月度</div>
+      <div class="card">
+        <p class="note" style="margin:0">前の月度の申請は、そのままの画面で残してあります。<a id="prevLink" href="#" style="font-weight:700;color:var(--accent,#9a1b1b)">こちら</a>から確認できます。この画面の取り込みは<b id="prevNow">今月度</b>のぶんだけです。</p>
+      </div>
+    </section>
+
     <section>
       <div class="sec-bar">店舗<span class="hint">選んだ店舗の申請だけを表示します</span></div>
       <div class="card">
@@ -740,14 +747,16 @@ var DOW = ["月","火","水","木","金","土","日"];
 /* ===== 対象月の設定 — 翌月分を作るときはこのブロックだけ直せば全体が切り替わります =====
    期間の決め方: 月初の最初の月曜 〜 末日を含む週の日曜（統合設定シート 01_全体ルール より） */
 var CFG = {
-  label:    "12月度",
-  ym:       "2026-12",
-  start:    [2026, 12, 7],           // 2026/12/07(月)
-  days:     35,                       // .. 2027/01/10(日) 年始の週まで含める＝5週
-  deadline: "11月15日",
+  label:    "1月度",
+  ym:       "2027-01",
+  start:    [2027, 1, 11],            // 2027/01/11(月) 12月度が1/10までなので翌日から
+  days:     21,                       // .. 2027/01/31(日) ＝3週
+  deadline: "12月15日",
   store:    "横須賀大矢部三丁目店",   // 試験運用はこの店舗のみ
-  holidays: {"1/1":"元日"},
+  holidays: {"1/11":"成人の日"},
   busy:     {},                       // 祝日ではないが人手が要る日
+  /* 前の月度の保存版。店長の集計画面にリンクを出す */
+  prev:     {label:"12月度", url:"2612/#kanri"},
   /* Googleスプレッドシートへ直接送る場合はGASのウェブアプリURLをここに入れます。
      空のままなら「送信」ボタンは出ず、LINE送信とコピーだけになります。 */
   endpoint: "https://script.google.com/macros/s/AKfycbwHZ5krFwlZkE5q7ckUmxBL8_KkTVciSTMx2ssKUiCVMwoq_iPvZxpz6BatdQMQT8VR/exec"
@@ -859,6 +868,17 @@ function pad2(n){ return (n<10?"0":"")+n; }
     " — " + (end.getFullYear() !== START.getFullYear() ? end.getFullYear() + "." : "") +
     pad2(end.getMonth()+1) + "." + pad2(end.getDate());
   document.getElementById("mDue").innerHTML = "提出期限 <b>" + CFG.deadline + "</b>";
+  // 前の月度の保存版へのリンク（店長の集計画面だけに出る）
+  if (CFG.prev && CFG.prev.url) {
+    var ps = document.getElementById("prevSec");
+    if (ps) {
+      var pl = document.getElementById("prevLink");
+      pl.href = CFG.prev.url;
+      pl.textContent = CFG.prev.label + "の申請を見る";
+      document.getElementById("prevNow").textContent = CFG.label;
+      ps.hidden = false;
+    }
+  }
   // 店舗を選んだら見出しもその店舗名に変える（5店舗共通で使うため）
   window.setMastStore = function(){
     var el = document.getElementById("mStore");
@@ -2068,7 +2088,7 @@ document.getElementById("csvCopyBtn").addEventListener("click", function(){
 /* ---------- 古いページが残っていたら読み込み直す ----------
    スマホは一度開いたページを覚えていることがあり、
    先月の申請書がそのまま出てしまう。版番号を確かめて入れ替える。 */
-var BUILD = "2026-10-24-2";
+var BUILD = "2026-12-02-1";
 (function(){
   var done = null;
   try { done = sessionStorage.getItem("shift_build_checked"); } catch(e){}
